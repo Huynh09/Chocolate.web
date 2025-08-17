@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chocolate Huny</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background-color: #fff;
+    }
+
+
+    /* Container */
+    .slideshow-container {
+      position: relative;
+      max-width: 100%;
+      height: 600px;
+      margin: auto;
+      overflow: hidden;
+    }
+
+    /* Mỗi slide */
+    .mySlides {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    .mySlides img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Nút điều khiển */
+    .prev, .next {
+      cursor: pointer;
+      position: absolute;
+      top: 50%;
+      width: auto;
+      padding: 12px;
+      margin-top: -22px;
+      color: white;
+      font-weight: bold;
+      font-size: 24px;
+      border-radius: 0 3px 3px 0;
+      user-select: none;
+      background: rgba(0,0,0,0.5);
+    }
+
+    .next {
+      right: 0;
+      border-radius: 3px 0 0 3px;
+    }
+
+    /* Chấm tròn */
+    .dot-container {
+      text-align: center;
+      position: absolute;
+      bottom: 15px;
+      width: 100%;
+    }
+
+    .dot {
+      cursor: pointer;
+      height: 15px;
+      width: 15px;
+      margin: 0 5px;
+      background-color: #bbb;
+      border-radius: 50%;
+      display: inline-block;
+      transition: background-color 0.6s ease;
+    }
+
+    .active, .dot:hover {
+      background-color: #717171;
+    }
+
+    /* Thanh top bar */
+    .top-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: #57291bf3;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 10px 15px;
+        gap: 15px;
+        z-index: 1000;
+    }
+    /* Khung tìm kiếm */
+    .search-box input {
+        padding: 5px 8px;
+        border-radius: 4px;
+        border: none;
+        outline: none;
+    }
+    /* Icon chung */
+    .icon-btn {
+        background: #555;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+    /* Dropdown chung */
+    .dropdown {
+        position: absolute;
+        right: 0;
+        top: 40px;
+        background: #f9f9f9;
+        border: 1px solid #fffdfd;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        display: none;
+        width: 250px;
+        padding: 10px;
+        z-index: 1001;
+    }
+    /* Giỏ hàng */
+    .cart-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #000000;
+        padding-bottom: 8px;
+        justify-content: space-between;
+        color: black;
+    }
+    .cart-item img {
+        width: 50px;
+        height: auto;
+        margin-right: 8px;
+    }
+    .cart-info {
+        flex: 1;
+        display: flex;
+        align-items: center;
+    }
+    .remove-btn {
+        background: #ffffff;
+        color: rgb(255, 255, 255);
+        border: none;
+        padding: 3px 6px;
+        cursor: pointer;
+        border-radius: 4px;
+    }
+    .cart-total {
+        text-align: right;
+        color:#000000;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+    .checkout-btn {
+        background: green;
+        color: rgb(0, 0, 0);
+        padding: 8px 12px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 10px;
+        width: 100%;
+    }
+
+    /* Nút tắt giỏ hàng */
+    #cart-popup {
+        position: relative;
+        padding: 10px;
+        background: white;
+        border-radius: 10px;
+    }
+
+    .close-cart {
+        position: absolute;
+        top: 8px;
+        right: 12px;
+        font-size: 20px;
+        font-weight: bold;
+        cursor: pointer;
+        color: #333;
+        z-index: 2; /* đảm bảo nó nằm trên */
+    }
+
+    .close-cart:hover {
+        color: red;
+    }
+    /* Banner */
+    .banner {
+        margin-top: 50px; /* để không che top bar */
+    }
+    .banner img {
+        width: 100%;
+        display: block;
+    }
+    /* Tabs */
+    .tabs {
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+        gap: 20px;
+    }
+    .tab {
+        padding: 10px 20px;
+        border: 1px solid #ccc;
+        cursor: pointer;
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+    .tab.active {
+        background-color: #333;
+        color: #fff;
+    }
+    /* Sản phẩm */
+    .products {
+        display: flex;
+        justify-content: center; 
+        flex-wrap: wrap;
+        gap: 20px; 
+        padding: 0 20px;
+    }
+    .product {
+        width: 200px;
+        text-align: center;
+        border: 1px solid #000000;
+        padding: 10px;
+        display: none;
+        background: #ffffff;
+        box-shadow: 0 0 5px rgba(16, 16, 16, 0.1);
+        cursor: pointer;
+    }
+    .product img {
+        width: 150px; /* Tuỳ chỉnh kích thước ảnh */
+        height: auto;
+    }
+    .product button {
+    background: #a36f4d;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    margin-top: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.3s;
+    }
+    .product button:hover {
+    background: #57291bf3;
+    }
+    .container {
+    display: flex;
+    flex-wrap: wrap; /* Cho xuống dòng khi hết chỗ */
+    gap: 20px; /* Khoảng cách giữa các khung */
+    }
+
+    .card {
+    flex: 1 1 200px; /* Tự giãn, tối thiểu 200px */
+    background: #fff;
+    padding: 20px;
+    border: 1px solid #ccc;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    align-items: stretch;
+    }
+    /* Giới thiệu */
+     body {
+        font-family: 'Arial', sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #fff8f2;
+    }
+    .container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 50px;
+        gap: 40px;
+    }
+    .image {
+        flex: 1;
+    }
+    .image img {
+        width: 100%;
+        border-radius: 5px;
+    }
+    .text {
+        flex: 1;
+    }
+    .text h1 {
+        font-size: 36px;
+        color: #5a2d0c;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+    .text p {
+        font-size: 18px;
+        line-height: 1.6;
+        color: #5a2d0c;
+    }
+    @media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+        text-align: center;
+    }
+    .text h1 {
+        font-size: 28px;
+    }
+    .text p {
+        font-size: 16px;
+    }
+    }
+    /* Nút liên hệ*/
+    .mess-button {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: #8B4513; /* Màu socola */
+  color: white;
+  font-size: 28px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 60px;
+  text-decoration: none;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  z-index: 999;
+  transition: 0.3s;
+}
+
+.contact-button:hover {
+  background-color: #5A2D0C; /* Màu socola đậm hơn khi hover */
+  transform: scale(1.1);
+}
+/* Trang tiếp theo*/
+ body {
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #fff8f2;
+}
+.container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px;
+    gap: 40px;
+}
+.image {
+    flex: 1;
+}
+.image img {
+    width: 100%;
+    border-radius: 5px;
+}
+.text {
+    flex: 1;
+}
+.text h1 {
+    font-size: 36px;
+    color: #5a2d0c;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+.text p {
+    font-size: 18px;
+    line-height: 1.6;
+    color: #5a2d0c;
+}
+@media (max-width: 768px) {
+.container {
+    flex-direction: column;
+    text-align: center;
+}
+.text h1 {
+    font-size: 28px;
+}
+.text p {
+    font-size: 16px;
+}
+}
+/* Món được yêu thích */
+.section-title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      margin: 30px 0;
+      color: #4a2c2a;
+    }
+
+    .product-container {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      padding: 20px;
+    }
+
+    .product-card {
+      width: 280px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+
+    .product-card:hover {
+      transform: scale(1.05);
+    }
+
+    .product-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+    }
+
+    .product-info {
+      padding: 15px;
+    }
+
+    .product-info h3 {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .product-info p {
+      font-size: 16px;
+      color: #c0392b;
+      font-weight: bold;
+    }
+
+    .add-cart {
+      background: #4a2c2a;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .add-cart:hover {
+      background: #6d3d37;
+    }
+
+     #btnCheckout {
+    display: block;
+    width: 220px;
+    margin: 0 auto;
+    padding: 10px;
+    background: linear-gradient(135deg, #6b4226, #a67c52); /* Nâu -> vàng đồng */
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+    box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+  }
+  #btnCheckout:hover {
+    background: linear-gradient(135deg, #8c5a38, #d4a373); /* Nâu sáng -> vàng nhạt */
+    transform: scale(1.05);
+  }
+
+</style>
+</head>
+<body>
+
+<!-- Thanh top bar -->
+<div class="top-bar">
+    <div class="search-box">
+        <input type="text" id="search" placeholder="🔍 Tìm sản phẩm..." onkeyup="searchProducts()">
+    </div>
+    <div style="position: relative;">
+        <div class="icon-btn" onclick="toggleDropdown('account-dropdown')">👤 Tài khoản</div>
+        <div class="dropdown" id="account-dropdown">
+            <p><a href="#">Đăng nhập</a></p>
+            <p><a href="#">Đăng ký</a></p>
+        </div>
+    </div>
+    <div style="position: relative;">
+        <div class="icon-btn" onclick="toggleDropdown('cart-dropdown')">🛒 Giỏ hàng (<span id="cart-count">0</span>)</div>
+        <div class="dropdown" id="cart-dropdown">
+    <span class="close-cart" onclick="closeCart()">&times;</span>
+    <div id="cart-items"></div>
+    <div class="cart-total">Tổng: 0₫</div>
+    <button id="btnCheckout">Thanh toán</button>
+
+</div>
+
+    </div>
+</div>
+
+
+<div class="slideshow-container">
+    <!-- Slide 1 -->
+    <div class="mySlides">
+      <img src="https://i.pinimg.com/736x/9c/e6/13/9ce6132c2d40e97a7c7f62eeaee81087.jpg" alt="Ảnh 1">
+    </div>
+
+
+    <!-- Slide 2 -->
+    <div class="mySlides">
+      <img src="https://static.vecteezy.com/system/resources/previews/017/798/243/non_2x/international-women-s-day-8-march-banner-design-with-number-eight-pink-calla-lilies-chocolate-hearts-gifts-ribbons-romantic-floral-mother-s-day-design-for-greeting-card-poster-postcard-flyer-vector.jpg" alt="Ảnh 2">
+    </div>
+
+    <!-- Nút điều khiển -->
+    <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+    <a class="next" onclick="plusSlides(1)">&#10095;</a>
+
+    <!-- Chấm tròn -->
+    <div class="dot-container">
+      <span class="dot" onclick="currentSlide(1)"></span>
+      <span class="dot" onclick="currentSlide(2)"></span>
+    </div>
+  </div>
+
+
+<h2 class="section-title">Mới và được yêu thích</h2>
+
+  <div class="product-container">
+    <!-- Sản phẩm 1 -->
+    <div class="product-card">
+      <img src="https://product.hstatic.net/200000952827/product/artboard_1_copy_8_98eca71ce3d44047a4b02e0a20623b7c_large.png" alt="Chocolate Box 1">
+      <div class="product-info">
+        <h3>Set Quà Tặng Premium 2 Tầng</h3>
+        <p>850,000₫</p>
+        <button class="add-cart" onclick="addToCart('Hộp Quà Tặng Premium 2 Tầng', 850000, 'https://product.hstatic.net/200000952827/product/artboard_1_copy_8_98eca71ce3d44047a4b02e0a20623b7c_large.png')">🛒 Thêm vào giỏ</button>
+      </div>
+    </div>
+
+    <!-- Sản phẩm 2 -->
+    <div class="product-card">
+      <img src="https://i.pinimg.com/736x/16/90/4b/16904bb99fb50bf7c6f456f838ccf628.jpg" alt="Chocolate Box 2">
+      <div class="product-info">
+        <h3>Set Chocolate VaultSet Chocolate Vault</h3>
+        <p>350,000₫</p>
+        <button class="add-cart" onclick="addToCart('Set Chocolate Vault', 350000, 'https://i.pinimg.com/736x/16/90/4b/16904bb99fb50bf7c6f456f838ccf628.jpg')">🛒 Thêm vào giỏ</button>
+      </div>
+    </div>
+  </div>
+
+<!-- Giới thiệu -->
+<div class="container">
+    <!-- Cột hình ảnh -->
+    <div class="image">
+        <img src="https://ladolvita.vn/wp-content/uploads/2023/09/cacao2.jpg" alt="Hạt cacao">
+    </div>
+
+    <!-- Cột nội dung -->
+    <div class="text">
+        <h1>Thế giới của sự ngọt ngào và hạnh phúc!</h1>
+        <p>Chocolate Huny ra đời với mong muốn mang đến những thanh chocolate tinh tế, được chế tác từ hạt cacao nguyên chất và nguyên liệu tươi ngon. Chúng tôi tin rằng mỗi viên chocolate không chỉ là một món quà, mà còn là lời gửi gắm yêu thương đến người nhận.</p>
+    </div>
+</div>
+
+<!--Trang tt -->
+<div class="container">
+<!-- Cột hình ảnh -->
+    <div class="image">
+        <img src="https://static.tuoitre.vn/tto/i/s626/2014/10/06/6n9R05r7.jpg" alt="Hạt cacao">
+    </div>
+ <!-- Cột nội dung -->
+    <div class="text">
+        <h1>Tôn trọng thiên nhiên và lan toả hạnh phúc</h1>
+        <p>Nguyên liệu tự nhiên – Không chất bảo quản.</p>
+        <p>Sản xuất thủ công – Từng viên chocolate được làm tỉ mỉ.</p>
+        <p>Hương vị độc đáo – Kết hợp giữa truyền thống và sáng tạo.</p>
+        <p>Giao hàng nhanh chóng – Giữ nguyên hương vị tươi ngon.</p>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+    <div class="tab active" data-category="chocolate">CHOCOLATE</div>
+    <div class="tab" data-category="set">SET QUÀ TẶNG</div>
+</div>
+
+<!-- Danh sách sản phẩm -->
+<div class="products">
+    <div class="product" data-category="chocolate" data-name="chocolate">
+        <img src="https://i.pinimg.com/736x/5b/54/a0/5b54a0ebc5bfd7fdeeff19d732790839.jpg">
+        <h4>Dark Chocolate 90% Cacao 160g</h4>
+        <p>190.000₫</p>
+        <button onclick="addToCart('Dark Chocolate 90% Cacao 160g', 190000, 'https://i.pinimg.com/736x/5b/54/a0/5b54a0ebc5bfd7fdeeff19d732790839.jpg')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="chocolate" data-name="chocolate">
+        <img src="https://product.hstatic.net/200000952827/product/thanhbar2_3659bb2b58874f7c88cbd7562396723e_large.jpg">
+        <h4>Thanh Socola Biscuity Caramels 58% Cacao - Dark Chocolate 160g</h4>
+        <p>120.000₫</p>
+        <button onclick="addToCart('Thanh Socola Biscuity Caramels 58% Cacao - Dark Chocolate 160g', 120000, 'https://product.hstatic.net/200000952827/product/thanhbar2_3659bb2b58874f7c88cbd7562396723e_large.jpg')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="chocolate" data-name="chocolate">
+        <img src="https://i.pinimg.com/736x/31/95/49/31954965c953d36725690184f3bebd69.jpg">
+        <h4>Dark Chocolate 70% Cacao 160g</h4>
+        <p>150.000₫</p>
+        <button onclick="addToCart('Dark Chocolate 70% Cacao 160g', 190000, 'https://i.pinimg.com/736x/31/95/49/31954965c953d36725690184f3bebd69.jpg')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="chocolate" data-name="chocolate">
+        <img src="https://product.hstatic.net/200000952827/product/artboard_1_copy_26_5298f7266357446da5d912087c0352d1_large.png">
+        <h4>Thanh Socola Sữa Nguyên Chất Gold 30% Cacao 160g</h4>
+        <p>180.000₫</p>
+        <button onclick="addToCart('Thanh Socola Sữa Nguyên Chất Gold 30% Cacao 160g', 180000, 'https://product.hstatic.net/200000952827/product/artboard_1_copy_26_5298f7266357446da5d912087c0352d1_large.png')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="chocolate" data-name="chocolate">
+        <img src="https://product.hstatic.net/200000952827/product/artboard_1_copy_27_e92d308fafca47ac9ef7d54156bd8c24_large.png">
+        <h4>Thanh Socola Sữa Nguyên Chất Berry In Love 40% Cacao Nhân Dâu Sấy 160g</h4>
+        <p>120.000₫</p>
+        <button onclick="addToCart('Thanh Socola Sữa Nguyên Chất Berry In Love 40% Cacao Nhân Dâu Sấy 160g', 120000, 'https://product.hstatic.net/200000952827/product/artboard_1_copy_27_e92d308fafca47ac9ef7d54156bd8c24_large.png')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="chocolate" data-name="white chocolate">
+        <img src="https://i.pinimg.com/736x/73/f5/5b/73f55b577fb5dd34d8e24ac4bcde74cd.jpg">
+        <h4>White Chocolate 160g</h4>
+        <p>120.000₫</p>
+        <button onclick="addToCart('White Chocolate 160g', 120000, 'https://i.pinimg.com/736x/73/f5/5b/73f55b577fb5dd34d8e24ac4bcde74cd.jpg')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="chocolate" data-name="chocolate sữa cacao">
+        <img src="https://maisonmarou.com/cdn/shop/files/marou-dark-milk-chocolate-48-80g.webp?v=1743416399&width=1280">
+        <h4>Chocolate Sữa Cacao 160g</h4>
+        <p>120.000₫</p>
+        <button onclick="addToCart('Chocolate Sữa Cacao 160g', 120000, 'https://maisonmarou.com/cdn/shop/files/marou-dark-milk-chocolate-48-80g.webp?v=1743416399&width=1280')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="chocolate" data-name="chocolate sữa cacao">
+        <img src="https://product.hstatic.net/1000141988/product/socola_sua_cadbury_dairy_milk_160_g__i0015956__8938d9c63c194e1280c4c1d6327cf765_master.png">
+        <h4>Chocolate Sữa Cadbury Dairy Milk 160g</h4>
+        <p>80.000₫</p>
+        <button onclick="addToCart('Chocolate Sữa Cadbury Dairy Milk 160g', 80000, 'https://product.hstatic.net/1000141988/product/socola_sua_cadbury_dairy_milk_160_g__i0015956__8938d9c63c194e1280c4c1d6327cf765_master.png')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="chocolate" data-name="white chocolate">
+        <img src="https://product.hstatic.net/200000952827/product/e13_d9a07860187c4f2da7e0270f0c6a93fc_large.png">
+        <h4>Thanh Socola White 40% Cacao 160g</h4>
+        <p>120.000₫</p>
+        <button onclick="addToCart('Thanh Socola White 40% Cacao 160g', 120000, 'https://product.hstatic.net/200000952827/product/e13_d9a07860187c4f2da7e0270f0c6a93fc_large.png')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="chocolate" data-name="chocolate vị matcha">
+        <img src="https://i.pinimg.com/1200x/41/10/83/411083d368b9318d7563dbc38b77d0cb.jpg">
+        <h4>Chocolate Vị Matcha 160g</h4>
+        <p>160.000₫</p>
+        <button onclick="addToCart('Chocolate Vị Matcha 160g', 160000, 'https://i.pinimg.com/1200x/41/10/83/411083d368b9318d7563dbc38b77d0cb.jpg')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="chocolate" data-name="chocolate nhân hạt đều, hạnh nhân">
+        <img src="https://i.pinimg.com/736x/65/41/83/65418317e2361a15c498737c92eddfbe.jpg">
+        <h4>Chocolate Nhân Hạt Đều, Hạnh Nhân 160g</h4>
+        <p>180.000₫</p>
+        <button onclick="addToCart('Chocolate Nhân Hạt Đều, Hạnh Nhân 160g', 180000, 'https://i.pinimg.com/736x/65/41/83/65418317e2361a15c498737c92eddfbe.jpg')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="chocolate" data-name="chocolate nhân hạt đều, hạnh nhân">
+        <img src="https://product.hstatic.net/1000282430/product/almond-bitter-sweet_7c385ce39fe54d33a10e3abd59576298_master.jpg">
+        <h4>Almond Bittersweet Chocolate Beryl'S 450G</h4>
+        <p>300.000₫</p>
+        <button onclick="addToCart('Almond Bittersweet Chocolate Beryls 450g', 300000, 'https://product.hstatic.net/1000282430/product/almond-bitter-sweet_7c385ce39fe54d33a10e3abd59576298_master.jpg')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="set" data-name="set quà tặng premium 2 tầng">
+        <img src="https://product.hstatic.net/200000952827/product/artboard_1_copy_8_98eca71ce3d44047a4b02e0a20623b7c_large.png">
+        <h4>Set Qùa Tặng Premium 2 Tầng</h4>
+        <p>850.000₫</p>
+        <button onclick="addToCart('Set Qùa Tặng Premium 2 Tầng', 850000, 'https://product.hstatic.net/200000952827/product/artboard_1_copy_8_98eca71ce3d44047a4b02e0a20623b7c_large.png')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="set" data-name="set 4 viên chocolate tươi">
+        <img src="https://product.hstatic.net/200000952827/product/artboard_1_f407fd8a809e4aceb96b183e25adee5a_large.png">
+        <h4>Set 4 Viên Chocolate Tươi</h4>
+        <p>140.000₫</p>
+        <button onclick="addToCart('Set 4 Viên Chocolate Tươi', 140000, 'https://product.hstatic.net/200000952827/product/artboard_1_f407fd8a809e4aceb96b183e25adee5a_large.png')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="set" data-name="set chocolate 6 vị">
+        <img src="https://i.pinimg.com/1200x/4b/be/6d/4bbe6de5620f4223b2d97ca45b31735a.jpg">
+        <h4>Set Chocolate 6 Vị</h4>
+        <p>240.000₫</p>
+        <button onclick="addToCart('Set Chocolate 6 Vị', 240000, 'https://i.pinimg.com/1200x/4b/be/6d/4bbe6de5620f4223b2d97ca45b31735a.jpg')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="set" data-name="set chocolate 9 viên">
+        <img src="https://i.pinimg.com/736x/f3/a8/04/f3a8040753ed9d710320bd6e9c45b5ea.jpg">
+        <h4>Set Chocolate 9 Viên</h4>
+        <p>180.000₫</p>
+        <button onclick="addToCart('Set Chocolate 9 Viên', 180000, 'https://i.pinimg.com/736x/f3/a8/04/f3a8040753ed9d710320bd6e9c45b5ea.jpg')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="set" data-name="set chocolate vault ">
+        <img src="https://i.pinimg.com/736x/16/90/4b/16904bb99fb50bf7c6f456f838ccf628.jpg">
+        <h4>Set Chocolate Vault</h4>
+        <p>350.000₫</p>
+        <button onclick="addToCart('Set Chocolate Vault', 350000, 'https://i.pinimg.com/736x/16/90/4b/16904bb99fb50bf7c6f456f838ccf628.jpg')">🛒 Thêm vào giỏ</button>
+    </div>
+    <div class="product" data-category="set" data-name="set chocolate 15 viên">
+        <img src="https://i.pinimg.com/1200x/54/82/6c/54826c140b06f628527a655edde588fc.jpg">
+        <h4>Set ChocoLate 15 Viên</h4>
+        <p>300.000₫</p>
+        <button onclick="addToCart('Set ChocoLate 15 Viên', 300000, 'https://i.pinimg.com/1200x/54/82/6c/54826c140b06f628527a655edde588fc.jpg')">🛒 Thêm vào giỏ</button>
+    </div>
+</div>
+
+
+<script>
+
+    const tabs = document.querySelectorAll('.tab');
+    const products = document.querySelectorAll('.product');
+    const cartItemsContainer = document.getElementById('cart-items');
+    const cartTotal = document.querySelector('.cart-total');
+    const cartCount = document.getElementById('cart-count');
+
+    let total = 0;
+    let cart = [];
+
+    function toggleDropdown(id) {
+        document.querySelectorAll('.dropdown').forEach(d => {
+            if (d.id !== id) d.style.display = 'none';
+        });
+        const dropdown = document.getElementById(id);
+        dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function showProducts(category) {
+        products.forEach(product => {
+            product.style.display = (product.dataset.category === category) ? 'block' : 'none';
+        });
+    }
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            showProducts(tab.dataset.category);
+        });
+    });
+
+    showProducts('chocolate');
+
+    function searchProducts() {
+        const keyword = document.getElementById('search').value.toLowerCase();
+        products.forEach(product => {
+            const name = product.dataset.name;
+            product.style.display = name.includes(keyword) ? 'block' : 'none';
+        });
+    }
+
+    function addToCart(name, price, image) {
+        cart.push({ name, price, image });
+        total += price;
+        renderCart();
+    }
+
+    function removeFromCart(index) {
+        total -= cart[index].price;
+        cart.splice(index, 1);
+        renderCart();
+    }
+
+    function renderCart() {
+        cartItemsContainer.innerHTML = '';
+        cart.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.classList.add('cart-item');
+            div.innerHTML = `
+                <div class="cart-info">
+                    <img src="${item.image}">
+                    <div>
+                        <div><strong>${item.name}</strong></div>
+                        <div>${item.price.toLocaleString()}₫</div>
+                    </div>
+                </div>
+                <button class="remove-btn" onclick="removeFromCart(${index})">❌</button>
+            `;
+            cartItemsContainer.appendChild(div);
+        });
+        cartTotal.textContent = `Tổng: ${total.toLocaleString()}₫`;
+        cartCount.textContent = cart.length;
+    }
+
+    function checkout() {
+        if (cart.length === 0) {
+            alert("Giỏ hàng trống!");
+        } else {
+            alert(`Tổng thanh toán: ${total.toLocaleString()}₫`);
+            cart = [];
+            total = 0;
+            renderCart();
+            document.getElementById('cart-dropdown').style.display = 'none';
+        }
+    }
+    function closeCart() {
+    document.getElementById('cart-dropdown').style.display = 'none';
+    }
+
+
+    let slideIndex = 0;
+    showSlides();
+
+    function showSlides() {
+      let i;
+      let slides = document.getElementsByClassName("mySlides");
+      let dots = document.getElementsByClassName("dot");
+      for (i = 0; i < slides.length; i++) {
+        slides[i].style.display = "none";  
+      }
+      slideIndex++;
+      if (slideIndex > slides.length) {slideIndex = 1}    
+      for (i = 0; i < dots.length; i++) {
+        dots[i].className = dots[i].className.replace(" active", "");
+      }
+      slides[slideIndex-1].style.display = "block";  
+      dots[slideIndex-1].className += " active";
+      setTimeout(showSlides, 5000);
+    }
+
+    function plusSlides(n) {
+      slideIndex += n-1;
+      showSlides();
+    }
+
+    function currentSlide(n) {
+      slideIndex = n-1;
+      showSlides();
+    }
+    document.getElementById("btnCheckout").addEventListener("click", function() {
+  window.location.href = "checkout.html"; // Nhảy qua trang thanh toán
+});
+
+
+</script>
+
+<footer style="background-color: #ffeddd; color: #3b1e1e; font-family: Arial, sans-serif; padding: 40px 20px;">
+  <div style="display: flex; justify-content: space-around; flex-wrap: wrap; text-align: center; border-top: 1px solid #3b1e1e;; padding-top: 30px;">
+    <div style="max-width: 300px;">
+      <img src="https://cdn-icons-png.flaticon.com/512/1049/1049256.png" height="50"><br>
+      <strong>Miễn phí vận chuyển toàn quốc cho đơn từ 5tr</strong>
+    </div>
+    <div style="max-width: 300px;">
+      <img src="https://cdn-icons-png.flaticon.com/512/1049/1049282.png" height="50"><br>
+      <strong>Chocolate giao tới sẽ được kèm đá gel giữ lạnh</strong>
+    </div>
+    <div style="max-width: 300px;">
+      <img src="https://cdn-icons-png.flaticon.com/512/1049/1049263.png" height="50"><br>
+      <strong>Thanh toán an toàn và bảo mật 100% thông tin</strong>
+    </div>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; flex-wrap: wrap; margin-top: 40px; font-size: 14px;">
+    <div style="flex: 1; min-width: 200px;">
+      <h3>HUNY CHOCOLATE</h3>
+      <p>Chúng tôi mời bạn đến khám phá và trải nghiệm hương vị hạnh phúc, nơi niềm vui và chất lượng hòa quyện trong từng viên socola...</p>
+    </div>
+    <div style="flex: 1; min-width: 200px;">
+      <h4>Thông tin liên hệ</h4>
+      <p>123, Trịnh Đình Trọng, Q.Tân Phú, TP. HCM<br>Điện thoại: (+84) 876 543 211<br>Email: sales@hunychocolate.com</p>
+    </div>
+    <div style="flex: 1; min-width: 200px;">
+      <h4>Chính sách</h4>
+      <ul style="list-style: none; padding: 0;">
+        <li>Chính sách đổi trả</li>
+        <li>Chính sách bảo mật</li>
+        <li>Điều khoản dịch vụ</li>
+        <li>Liên hệ</li>
+      </ul>
+    </div>
+    <div style="flex: 1; min-width: 200px;">
+      <h4>Đăng ký nhận bản tin</h4>
+      <input type="email" placeholder="Nhập email của bạn" style="padding: 8px; width: 100%; margin-bottom: 10px;">
+      <button style="padding: 8px 20px; background: #3b1e1e; color: white; border: none;">ĐĂNG KÝ</button>
+    </div>
+  </div>
+
+  <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #888;">
+    <p>© 2025 HUNY CHOCOLATE – Công ty TNHH Hữu hạn HUNY CHOCOLATE</p>
+    <p>Mã số doanh nghiệp 0123456789 cấp ngày 01/01/2025 tại HCM – Địa chỉ: 123, Trịnh Đình Trọng, Q.Tân Phú, TP. HCM</p>
+  </div>
+</footer>
+
+<!-- Nút liên hệ -->
+<a href="https://m.me/username" class="mess-button" target="_blank">
+<i class="fa fa-facebook-messenger"></i>
+💬
+</a>
+</body>
+</html>
