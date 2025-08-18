@@ -495,7 +495,6 @@
     <div id="cart-items"></div>
     <div class="cart-total">Tổng: 0₫</div>
     <button id="btnCheckout">Thanh toán</button>
-
 </div>
 
     </div>
@@ -820,8 +819,16 @@
       slideIndex = n-1;
       showSlides();
     }
-    document.getElementById("btnCheckout").addEventListener("click", function() {
-  window.location.href = "checkout.html"; // Nhảy qua trang thanh toán
+  document.getElementById("btnCheckout").addEventListener("click", function() {
+    if (cart.length === 0) {
+        alert("❌ Giỏ hàng trống, không thể thanh toán!");
+    } else {
+        // Lưu giỏ hàng qua localStorage để checkout.html đọc được
+        localStorage.setItem("cart", JSON.stringify(cart));
+        localStorage.setItem("total", total);
+
+        window.location.href = "checkout.html"; // Chỉ nhảy khi có sản phẩm
+    }
 });
 
 
@@ -881,3 +888,9 @@
 </a>
 </body>
 </html>
+
+
+
+
+
+
